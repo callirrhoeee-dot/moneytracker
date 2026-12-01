@@ -5,7 +5,7 @@ type Point = { key: string; stat: MonthStat | null };
 
 const W = 680;
 const H = 260;
-const PAD = { top: 16, right: 12, bottom: 30, left: 48 };
+const PAD = { top: 16, right: 12, bottom: 48, left: 48 };
 
 // 월별 수입·지출(막대) + 저축 가능액(선). 데이터 없는 달은 비워 둠.
 export default function TrendChart({ points, focusKey }: { points: Point[]; focusKey: string }) {
@@ -17,7 +17,7 @@ export default function TrendChart({ points, focusKey }: { points: Point[]; focu
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
   const step = innerW / points.length;
-  const barW = Math.min(14, step * 0.28);
+  const barW = Math.min(18, step * 0.22);
   const y = (v: number) => PAD.top + innerH - ((v - min) / span) * innerH;
   const cx = (i: number) => PAD.left + step * i + step / 2;
 
@@ -43,7 +43,7 @@ export default function TrendChart({ points, focusKey }: { points: Point[]; focu
       {ticks.map((t) => (
         <g key={t}>
           <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#ebe9f4" strokeDasharray={t === 0 ? "" : "3 4"} />
-          <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#9a9eb5">
+          <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" fontSize="12.5" fill="#9a9eb5">
             {manwon(t)}
           </text>
         </g>
@@ -80,11 +80,23 @@ export default function TrendChart({ points, focusKey }: { points: Point[]; focu
                 </rect>
               </>
             )}
+            {p.stat && (
+              <text
+                x={cx(i)}
+                y={H - 8}
+                textAnchor="middle"
+                fontSize="12.5"
+                fontWeight={700}
+                fill={p.stat.savings < 0 ? "#e2557d" : "#8a6be6"}
+              >
+                {manwon(p.stat.savings)}
+              </text>
+            )}
             <text
               x={cx(i)}
-              y={H - 8}
+              y={H - 26}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12.5"
               fill={focus ? "#6a7cf2" : "#9a9eb5"}
               fontWeight={focus ? 700 : 400}
             >
@@ -96,24 +108,9 @@ export default function TrendChart({ points, focusKey }: { points: Point[]; focu
 
       {line.length > 1 && <path d={path} fill="none" stroke="#a98cf0" strokeWidth="2.5" strokeLinejoin="round" />}
       {line.map((pt) => (
-        <g key={pt.p.key}>
-          <circle cx={pt.x} cy={pt.y} r="4.5" fill="#fff" stroke="#a98cf0" strokeWidth="2.5">
-            <title>{`${monthTitle(pt.p.key)} 저축 가능액 ${won(pt.p.stat!.savings)}`}</title>
-          </circle>
-          <text
-            x={pt.x}
-            y={pt.y - 10}
-            textAnchor="middle"
-            fontSize="11"
-            fontWeight={700}
-            fill={pt.p.stat!.savings < 0 ? "#e2557d" : "#8a6be6"}
-            stroke="#fff"
-            strokeWidth="3"
-            paintOrder="stroke"
-          >
-            {manwon(pt.p.stat!.savings)}
-          </text>
-        </g>
+        <circle key={pt.p.key} cx={pt.x} cy={pt.y} r="4.5" fill="#fff" stroke="#a98cf0" strokeWidth="2.5">
+          <title>{`${monthTitle(pt.p.key)} 저축 가능액 ${won(pt.p.stat!.savings)}`}</title>
+        </circle>
       ))}
     </svg>
   );
@@ -134,7 +131,7 @@ export function TrendLegend() {
         <i className="size-2.5 rounded-full bg-rose" /> 지출
       </span>
       <span className="flex items-center gap-1.5">
-        <i className="size-2.5 rounded-full border-2 border-lilac bg-white" /> 저축 가능액
+        <i className="size-2.5 rounded-full border-2 border-lilac bg-white" /> 저축 가능액 (아래 숫자)
       </span>
     </div>
   );
