@@ -9,7 +9,6 @@ import {
   ChevronRight,
   CopyPlus,
   Loader2,
-  LogOut,
   Plus,
   Save,
   Trash2,
@@ -127,14 +126,14 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
 
   function goMonth(key: string) {
     if (dirty && isSaved && !window.confirm("저장하지 않은 변경이 있어요. 이동할까요?")) return;
-    router.push(`/?m=${key}`);
+    router.push(`/budget?m=${key}`);
   }
 
   return (
-    <div className="mx-auto max-w-xl pb-32">
+    <div className="pb-32">
       {/* 헤더 */}
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
-        <div className="flex items-center justify-between">
+      <header className="z-20 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur sm:px-8 lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between">
           <div className="flex items-center gap-1">
             <IconButton label="이전 달" onClick={() => goMonth(addMonths(monthKey, -1))}>
               <ChevronLeft className="size-5" />
@@ -144,19 +143,16 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
               <ChevronRight className="size-5" />
             </IconButton>
           </div>
-          <form action="/auth/signout" method="post" className="flex items-center gap-2 text-sm text-muted">
-            <span>{userName}</span>
-            <button aria-label="로그아웃" className="rounded-lg p-2 hover:bg-line/60">
-              <LogOut className="size-4" />
-            </button>
-          </form>
+          <p className="hidden text-sm text-muted sm:block">
+            {userName}님 · 금액 칸에 &lsquo;120만&rsquo;처럼 입력해도 돼요
+          </p>
         </div>
       </header>
 
-      <main className="space-y-4 px-4 pt-4">
+      <main className="mx-auto max-w-[1400px] space-y-5 px-4 pt-5 sm:px-8">
         {/* 저장 안 된 달 안내 / 지난달 불러오기 */}
         {!isSaved ? (
-          <div className="rounded-2xl border border-dashed border-brand/40 bg-brand-soft p-4 text-sm">
+          <div className="rounded-3xl border border-dashed border-brand/40 bg-brand-soft p-5 text-sm">
             <p className="font-medium">이 달은 아직 저장되지 않았어요.</p>
             {prevMonthKey ? (
               <>
@@ -196,8 +192,10 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
           )
         )}
 
+        <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+          <div className="space-y-5">
         {/* 요약 */}
-        <section className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-line">
+        <section className="rounded-3xl bg-card p-6 shadow-soft">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm text-muted">이번 달 저축 가능액</p>
@@ -303,6 +301,21 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
           <AddButton onClick={addIncome}>수입 추가</AddButton>
         </Section>
 
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <label htmlFor="memo" className="text-sm font-semibold">
+            메모
+          </label>
+          <textarea
+            id="memo"
+            rows={2}
+            value={data.memo ?? ""}
+            onChange={(e) => patch({ memo: e.target.value })}
+            placeholder="이번 달 특이사항"
+            className="mt-2 w-full resize-none rounded-lg border border-line bg-card p-2 text-sm outline-none focus:border-brand"
+          />
+        </section>
+          </div>
+          <div className="space-y-5">
         {/* 지출 3분류 */}
         {CATEGORIES.map((cat) => (
           <Section key={cat} title={CATEGORY_META[cat].label} total={s.byCat[cat]} hint={CATEGORY_META[cat].hint}>
@@ -322,19 +335,9 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
           </Section>
         ))}
 
-        <section className="rounded-2xl bg-card p-4 ring-1 ring-line">
-          <label htmlFor="memo" className="text-sm font-semibold">
-            메모
-          </label>
-          <textarea
-            id="memo"
-            rows={2}
-            value={data.memo ?? ""}
-            onChange={(e) => patch({ memo: e.target.value })}
-            placeholder="이번 달 특이사항"
-            className="mt-2 w-full resize-none rounded-lg border border-line bg-card p-2 text-sm outline-none focus:border-brand"
-          />
-        </section>
+          </div>
+        </div>
+
 
         {initial.updated_at && (
           <p className="text-center text-xs text-muted">
@@ -345,8 +348,8 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
       </main>
 
       {/* 하단 저장 바 */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur sm:px-8 lg:left-64">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3">
           <p className="text-sm text-muted">
             {toast ? (
               <span className={toast.kind === "ok" ? "text-brand" : "text-warn"} role="status">
@@ -363,7 +366,7 @@ export default function BudgetEditor({ monthKey, initial, isSaved, prevMonthKey,
           <button
             onClick={save}
             disabled={saving || !dirty}
-            className="flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-40"
+            className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-soft disabled:opacity-40"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             저장하기
@@ -503,7 +506,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl bg-card px-4 pt-4 pb-2 ring-1 ring-line">
+    <section className="rounded-3xl bg-card px-5 pt-5 pb-2 shadow-soft">
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">{title}</h2>
         <span className="font-semibold tabular-nums">{won(total)}</span>
