@@ -122,7 +122,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* 흐름 + 비중 */}
       <section className="grid gap-6 xl:grid-cols-3">
-        <Panel className="xl:col-span-2">
+        <Panel className="flex flex-col xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">월별 흐름</h2>
             <TrendLegend />
@@ -135,6 +135,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               달이 쌓일수록 흐름이 보여요. 다음 달부터는 예산 화면의 &lsquo;지난달 설정 불러오기&rsquo;로 시작하세요.
             </p>
           )}
+          <Averages points={trend} />
         </Panel>
         <Panel>
           <SpendingDonut byItem={expenseByItem(focusData)} byCategory={expenseByCategory(focusData)} />
@@ -143,7 +144,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* 변동 수입 + 목표 */}
       <section className="grid gap-6 xl:grid-cols-3">
-        <Panel className="xl:col-span-2">
+        <Panel className="flex flex-col xl:col-span-2">
           <VariableIncome rows={varRows} />
         </Panel>
         <Panel>
@@ -158,6 +159,29 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`rounded-3xl bg-card p-6 shadow-soft ${className}`}>{children}</div>;
+}
+
+function Averages({ points }: { points: { key: string; stat: MonthStat | null }[] }) {
+  const saved = points.flatMap((p) => (p.stat ? [p.stat] : []));
+  const avg = (f: (s: MonthStat) => number) => saved.reduce((a, s) => a + f(s), 0) / Math.max(1, saved.length);
+  const items = [
+    { label: "평균 수입", value: avg((s) => s.income), cls: "text-sky" },
+    { label: "평균 지출", value: avg((s) => s.expense), cls: "text-rose" },
+    { label: "평균 저축 가능액", value: avg((s) => s.savings), cls: "text-lilac" },
+  ];
+  return (
+    <div className="mt-auto pt-6">
+      <p className="mb-2 text-xs text-muted">기록된 {saved.length}개월 평균</p>
+      <dl className="grid grid-cols-3 gap-3">
+        {items.map((it) => (
+          <div key={it.label} className="rounded-2xl bg-paper px-4 py-3">
+            <dt className="text-xs text-muted">{it.label}</dt>
+            <dd className={`mt-1 text-lg font-bold tabular-nums ${it.cls}`}>{won(it.value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 function MonthSwitcher({ monthKey, requested }: { monthKey: string; requested: string }) {
@@ -235,8 +259,11 @@ function VariableIncome({
     : null;
   const max = Math.max(1, ...rows.flatMap((r) => [r.planned, r.actual ?? 0]));
 
+  const latest = rows.at(-1);
+  const latestDiff = latest && latest.actual !== null ? latest.actual - latest.planned : null;
+
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
           <TrendingUp className="size-4 text-brand" /> 변동 수입 — 기준액 vs 실수령
@@ -248,6 +275,36 @@ function VariableIncome({
           </span>
         )}
       </div>
+      {latest && (
+        <dl className="mt-4 grid grid-cols-3 gap-3">
+          <div className="rounded-2xl bg-paper px-4 py-3">
+            <dt className="text-xs text-muted">{monthTitle(latest.key).slice(6)} 기준액</dt>
+            <dd className="mt-1 text-lg font-bold tabular-nums">{won(latest.planned)}</dd>
+          </div>
+          <div className="rounded-2xl bg-paper px-4 py-3">
+            <dt className="text-xs text-muted">{monthTitle(latest.key).slice(6)} 실수령</dt>
+            <dd className="mt-1 text-lg font-bold tabular-nums">
+              {latest.actual === null ? (
+                <Link href={`/budget?m=${latest.key}`} className="text-base text-brand underline underline-offset-2">
+                  입력하러 가기
+                </Link>
+              ) : (
+                won(latest.actual)
+              )}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-paper px-4 py-3">
+            <dt className="text-xs text-muted">차이</dt>
+            <dd
+              className={`mt-1 text-lg font-bold tabular-nums ${
+                latestDiff === null ? "text-muted" : latestDiff < 0 ? "text-warn" : "text-good"
+              }`}
+            >
+              {latestDiff === null ? "-" : `${latestDiff < 0 ? "−" : "+"}${won(Math.abs(latestDiff))}`}
+            </dd>
+          </div>
+        </dl>
+      )}
       {rows.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted">변동 수입으로 표시된 수입이 없어요.</p>
       ) : (
@@ -278,7 +335,7 @@ function VariableIncome({
           })}
         </ul>
       )}
-      <p className="mt-5 flex gap-4 text-xs text-muted">
+      <p className="mt-auto flex gap-4 pt-5 text-xs text-muted">
         <span className="flex items-center gap-1.5">
           <i className="h-2 w-4 rounded-full bg-line" /> 기준액
         </span>
@@ -360,7 +417,9 @@ function Goals({
               ))}
             </div>
             <p className="mt-2 text-xs text-muted">
-              남은 {x.remainingAfterThis}회 · 약 {manwon(x.remainingTotal)} — 끝나면 매달 저축 +{manwon(x.amount)}
+              남은 {x.remainingAfterThis}회 · 약 {manwon(x.remainingTotal)}
+              <br />
+              끝나면 매달 저축 <b className="text-good">+{manwon(x.amount)}</b>
             </p>
           </div>
         );
