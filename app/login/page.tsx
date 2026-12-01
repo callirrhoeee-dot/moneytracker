@@ -1,5 +1,6 @@
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import LoginForm from "./LoginForm";
+import { Logo } from "@/components/Sidebar";
 
 export const metadata = { title: "로그인 · 우리 가계부" };
 
@@ -11,9 +12,11 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-bold tracking-tight">우리 가계부</h1>
-      <p className="mt-1 text-sm text-muted">등록된 이메일로만 로그인할 수 있어요.</p>
+    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(circle_at_20%_10%,#e3e8ff_0,transparent_40%),radial-gradient(circle_at_85%_90%,#f6e3f6_0,transparent_45%)] px-5 py-12">
+      <div className="w-full max-w-sm rounded-3xl bg-card p-8 shadow-soft">
+      <Logo />
+      <h1 className="mt-8 text-2xl font-bold tracking-tight">다시 오셨네요</h1>
+      <p className="mt-1 text-sm text-muted">등록된 부부 계정으로만 로그인할 수 있어요.</p>
 
       {!isSupabaseConfigured ? (
         <div className="mt-8 rounded-xl border border-warn/30 bg-warn-soft p-4 text-sm leading-relaxed text-warn">
@@ -26,6 +29,7 @@ export default async function LoginPage({
       ) : (
         <LoginForm linkError={error === "link"} />
       )}
+      </div>
     </main>
   );
 }

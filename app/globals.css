@@ -3,16 +3,33 @@
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-  --color-ink: #1f2421;
-  --color-muted: #6b716d;
-  --color-line: #e7e5df;
-  --color-paper: #f7f6f2;
+  --color-ink: #26283b;
+  --color-muted: #858aa3;
+  --color-line: #ebe9f4;
+  --color-paper: #f4f2fb;
   --color-card: #ffffff;
-  --color-brand: #2f6b4f;
-  --color-brand-soft: #e6f0ea;
-  --color-warn: #b4532a;
-  --color-warn-soft: #fbeee6;
+  --color-brand: #6a7cf2;
+  --color-brand-soft: #eef0fe;
+  --color-warn: #e2557d;
+  --color-warn-soft: #fdedf2;
+  --color-good: #1f9d6b;
+  --color-good-soft: #e5f7ef;
+
+  /* 차트·카드 파스텔 */
+  --color-teal: #4fcac4;
+  --color-sky: #6f9ff5;
+  --color-rose: #f287ad;
+  --color-lilac: #a98cf0;
+  --color-peach: #f6c27a;
+
+  --shadow-soft: 0 10px 30px -12px rgb(106 124 242 / 0.18);
 }
+
+/* 파스텔 그라데이션 카드 (참고 이미지 스타일) */
+.card-teal { background: linear-gradient(135deg, #3fc1bb 0%, #8fe3dc 100%); }
+.card-sky { background: linear-gradient(135deg, #5f8ff3 0%, #a7c6fb 100%); }
+.card-rose { background: linear-gradient(135deg, #ee6f9c 0%, #f8b1ca 100%); }
+.card-lilac { background: linear-gradient(135deg, #9a78ec 0%, #cdb9f7 100%); }
 
 html {
   -webkit-text-size-adjust: 100%;
